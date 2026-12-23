@@ -12,8 +12,6 @@ I wrote the analysis in kdb+/q over the firm's historical database (HDB), using 
 
 [Mermaid diagram source](charts/report-data-flow.mmd)
 
-Uptime is the share of the day's minutes when the firm's orders were live in the market. The dashed `cgraw` path marks a possible volume fallback when trade data was missing.
-
 
 **Example:** This is what the endresult shows for a typical institutional client's weekly report: 
 
