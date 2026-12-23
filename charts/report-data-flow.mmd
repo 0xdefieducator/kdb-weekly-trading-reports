@@ -1,0 +1,42 @@
+flowchart LR
+    subgraph IN[Inputs]
+        EX["Exchanges"]
+        KA["Kaiko<br/><sub>Third party market data provider</sub>"]
+        CG["CoinGecko API"]
+    end
+    subgraph DB[Historical database]
+        Q["quote: tick-by-tick market quotes"]
+        O["order: tick-by-tick firm orders"]
+        T["trade: market trades"]
+        G["goldexecution: firm fills"]
+        KQ["Kaiko quote: tick-by-tick"]
+        KT["Kaiko trade"]
+        C["cgraw: twice-daily snapshots"]
+    end
+    EX --> Q
+    EX --> O
+    EX --> T
+    EX --> G
+    KA --> KQ
+    KA --> KT
+    CG --> C
+    Q --> A1["Aggregate quotes by day, venue + pair"]
+    KQ --> A1
+    A1 --> MQ["Median spread + depth by price band"]
+    Q --> ASOF["As-of join: match each firm order<br/>to the market quote when it was live"]
+    O --> ASOF
+    ASOF --> FD["Firm depth within 0.5% + 2%"]
+    O --> ACTIVE["Reconstruct active order minutes"]
+    ACTIVE --> UP["Daily one-minute uptime"]
+    T --> A2["Aggregate market trades by day, venue + pair"]
+    KT --> A2
+    C -.-> A2
+    A2 --> MV["Exchange volume"]
+    G --> A3["Aggregate firm executions"]
+    A3 --> FV["Firm volume, weighted average buy/sell<br/>prices, spread + fees"]
+    MQ --> R["Join daily results by date, venue + pair"]
+    FD --> R
+    UP --> R
+    MV --> R
+    FV --> R
+    R --> W["Weekly institutional client report"]
