@@ -6,7 +6,7 @@ This repository showcases the kdb+/q code used to produce weekly institutional c
 
 ## How the report was built
 
-I wrote the analysis in kdb+/q over the firm's historical database (HDB), using millisecond-timestamped events. For DOT, I matched millions of our orders against a market quote stream roughly ten times larger, identified which orders were live when each quote was recorded, and calculated daily average liquidity supplied. Some runs took half a day. Exchange feeds, third-party Kaiko data, and twice-daily CoinGecko API snapshots were stored in separate HDB tables.
+I wrote the analysis in kdb+/q over the firm's historical database (HDB), using millisecond-timestamped events. For each client (= crypto protocol), I would create a weekly report which involved matching millions of our orders against a market quote stream roughly ten times larger, identified which orders were live when each quote was recorded, and calculated daily average liquidity supplied. Some runs took half a day. Exchange feeds, third-party Kaiko data, and twice-daily CoinGecko API snapshots were stored in separate HDB tables.
 
 [![Report data flow from inputs through the historical database to weekly client reports](charts/report-data-flow.png)](charts/report-data-flow.png)
 
