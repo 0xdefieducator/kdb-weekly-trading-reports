@@ -50,3 +50,26 @@ Across the week, the firm's 2% relative depth averaged 5.28% across the board.
 - `WeeklyReport` combines Kaiko data with the firm's feeds for venues not covered by Kaiko.
 
 Separate liquidity functions compare the firm's live orders with sampled exchange order books to measure firm and market depth within a chosen distance of the midprice. This order-by-order matching is compute intensive, so the depth calculations run separately from the report functions.
+
+## Example CSV runner
+
+[weekly_report_runner.q](weekly_report_runner.q) shows how to turn the existing report and depth functions into files for a spreadsheet. It is meant to be loaded **inside an HDB analysis process** that has `quote`, `trade`, `goldexecution`, and `orders`. The runner loads the Kaiko tables from port 7004 when needed and the symbol map from port 14998, as the original interactive script did. Those ports and tables are examples of the original private setup, not a self-contained public database.
+
+| Runner mode | Daily report function | 2% depth function |
+| --- | --- | --- |
+| `kaiko` | `KAIKOWeeklyReport` | `liquidityKAIKO` for each daily market row |
+| `hdb` | `HDBWeeklyReport` | `liquidity` for each daily market row |
+| `combined` | `WeeklyReport` | `liquidity` for Gate.io, Bitbank, and Bybit; `liquidityKAIKO` for other venues |
+
+For example, in a q session attached to that analysis process, with an `output` directory already created on **that machine**:
+
+```q
+\l weekly_report_runner.q
+.weekly.run[`combined;2025.01.12;2025.01.18;"DOT*";"output/dot_2025-01-18_combined"]
+```
+
+This writes `*_daily.csv` (daily report rows joined to daily depth), `*_depth.csv` (the depth calculation alone), and `*_weekly.csv` (one summary row per symbol and exchange). Each calculation runs once for the selected week. The weekly file sums volume and fees, averages the daily median and depth figures, and divides average firm depth by average exchange depth for the relative-depth ratio. It also calculates market share from weekly volumes. `days` and `depthDays` show how many daily rows supplied each summary. The runner checks for duplicate day/exchange/symbol rows and refuses to overwrite existing files.
+
+The output files are saved on the q process's machine; qStudio displays the returned weekly table but is not needed to copy the data. A Linux scheduler such as cron could later call `.weekly.run` through that analysis process after the week's data arrives. The connection details and schedule depend on the private HDB deployment. [KX documents script loading](https://code.kx.com/q/learn/basics/use-scripts/) and [CSV output](https://code.kx.com/q/learn/tour/csvs/). CSVs open in Excel or can be imported into Google Sheets; automatic upload to a Google Sheet would be a separate step.
+
+The source shown here does not include the uptime calculation used in the pictured client workbook. The example runner therefore exports the report metrics and 2% depth, not a full reproduction of that workbook. No private market data or generated CSV is committed to this repository.
