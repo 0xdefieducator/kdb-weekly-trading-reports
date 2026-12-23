@@ -8,50 +8,9 @@ This repository showcases the kdb+/q code used to produce weekly institutional c
 
 I wrote the analysis in kdb+/q over the firm's historical database (HDB), using millisecond-timestamped events. For DOT, I matched millions of our orders against a market quote stream roughly ten times larger, identified which orders were live when each quote was recorded, and calculated daily average liquidity supplied. Some runs took half a day. Exchange feeds, third-party Kaiko data, and twice-daily CoinGecko API snapshots were stored in separate HDB tables.
 
-```mermaid
-flowchart LR
-    subgraph IN[Inputs]
-        EX["Exchanges"]
-        KA["Kaiko<br/><sub>Third party market data provider</sub>"]
-        CG["CoinGecko API"]
-    end
-    subgraph DB[Historical database]
-        Q["quote: tick-by-tick market quotes"]
-        O["order: tick-by-tick firm orders"]
-        T["trade: market trades"]
-        G["goldexecution: firm fills"]
-        KQ["Kaiko quote: tick-by-tick"]
-        KT["Kaiko trade"]
-        C["cgraw: twice-daily snapshots"]
-    end
-    EX --> Q
-    EX --> O
-    EX --> T
-    EX --> G
-    KA --> KQ
-    KA --> KT
-    CG --> C
-    Q --> A1["Aggregate quotes by day, venue + pair"]
-    KQ --> A1
-    A1 --> MQ["Median spread + depth by price band"]
-    Q --> ASOF["As-of join: match each firm order<br/>to the market quote when it was live"]
-    O --> ASOF
-    ASOF --> FD["Firm depth within 0.5% + 2%"]
-    O --> ACTIVE["Reconstruct active order minutes"]
-    ACTIVE --> UP["Daily one-minute uptime"]
-    T --> A2["Aggregate market trades by day, venue + pair"]
-    KT --> A2
-    C -.-> A2
-    A2 --> MV["Exchange volume"]
-    G --> A3["Aggregate firm executions"]
-    A3 --> FV["Firm volume, weighted average buy/sell<br/>prices, spread + fees"]
-    MQ --> R["Join daily results by date, venue + pair"]
-    FD --> R
-    UP --> R
-    MV --> R
-    FV --> R
-    R --> W["Weekly institutional client report"]
-```
+[![Report data flow from inputs through the historical database to weekly client reports](charts/report-data-flow.png)](charts/report-data-flow.png)
+
+[Mermaid diagram source](charts/report-data-flow.mmd)
 
 Uptime is the share of the day's minutes when the firm's orders were live in the market. The dashed `cgraw` path marks a possible volume fallback when trade data was missing.
 
