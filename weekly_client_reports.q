@@ -3,22 +3,11 @@
 // ####################################################################################################
 
 
-// these steps open a port to a different HDB, import the kaiko third party market data onto the same internal HDB server
+// Load Kaiko quote and trade data from the HDB process on port 7004.
 H: hopen 7004;
 KAIKOquote: H "KAIKOquote";
 KAIKOtrade: H "KAIKOtrade";
 hclose H;
-KAIKOtrade:(); .Q.gc[]
-
-H: hopen 25001;
-kaikoquote1: H "quote";
-kaikotrade6: H "trade";
-hclose H;
-KAIKOquote: KAIKOquote, kaikoquote1;
-KAIKOquote: KAIKOquote, kaikoquote1, kaikoquote2, kaikoquote3, kaikoquote4, kaikoquote5, kaikoquote6;
-KAIKOtrade: KAIKOtrade, kaikotrade1, kaikotrade2, kaikotrade3, kaikotrade4, kaikotrade5, kaikotrade6;
-KAIKOquote: `date xasc select from KAIKOquote;
-KAIKOtrade: `date xasc select from KAIKOtrade;
 
 
 // this is a the function to create a report based on kaiko data. Kaiko is there as a back-up in case there were any outages with the firms trading and logging systems that week.
@@ -33,7 +22,7 @@ BB:select med_spread:med spread, med_depth:med depth by ex, sym, date from B;
 // Join Kaiko Quote Onto Kaiko Trade
 A: AA lj BB;
 // Add Goldexecution data for marketmaking data only (not execution or prop)
-incLIST: enlist[`main;`client1subaccount1;`client1subaccount2;`client1subaccount3;client2subaccount1;`client2subaccount2;`client2subaccount3];
+incLIST: enlist[`main;`client1subaccount1;`client1subaccount2;`client1subaccount3;`client2subaccount1;`client2subaccount2;`client2subaccount3];
 C: select from goldexecution where date within (SD;ED), sym like S, account in incLIST;
 C: update sym: `CFGUSDT from C where ecn=`okx, sym=`WCFGUSDT;
 C: update ex: upper [ecn] from C;
@@ -139,7 +128,7 @@ E: update mktShare: (dfVol % exVol) from E;
 E: update mktShare:0f from E where (dfVol=0f)|(dfVol=0N);
 E1: 3! `sym`ex xasc select ex, sym, date, avgBuyPx, avgSellPx, spreadcaptured, med_spread, med_spreadpct, dfVol, dfVolUSD, exVol, exVolUSD, fee, mktShare, med_depth from E;
 //GATE TRADE
-F: select exVol: sum tv, exVolUSD: sum (pt*tv), avgPx: avg pt by ex, sym, date from trade where date within (SD;ED), sym like S; , (ex=`GATEIO)|(ex=`BITBANK)|(ex=`BYBIT);
+F: select exVol: sum tv, exVolUSD: sum (pt*tv), avgPx: avg pt by ex, sym, date from trade where date within (SD;ED), sym like S, (ex=`GATEIO)|(ex=`BITBANK)|(ex=`BYBIT);
 //GATE QUOTE
  G: select from quote where date within (SD;ED), sym like S, (ex=`GATEIO)|(ex=`BITBANK)|(ex=`BYBIT);
  G: update spread: (bask-bbid), depth:(bavol+bbvol)%2 from G;

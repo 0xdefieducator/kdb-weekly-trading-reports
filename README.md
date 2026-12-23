@@ -85,4 +85,10 @@ Across the week, the firm's 2% relative depth averaged 5.28% across the board.
 
 ## Code
 
-[weekly_client_reports.q](weekly_client_reports.q) is a verbatim copy of the original analysis. It builds Kaiko, HDB, and combined reports, then compares the firm's live orders with exchange order books to measure quoted depth. The underlying tick-level HDB is a firm asset and is not included here.
+[weekly_client_reports.q](weekly_client_reports.q) has three paths for producing the daily figures in a weekly report:
+
+- `KAIKOWeeklyReport` uses Kaiko market quotes and trades as a backup when the firm's market data has gaps.
+- `HDBWeeklyReport` uses the firm's exchange quote and trade data.
+- `WeeklyReport` combines Kaiko data with the firm's feeds for venues not covered by Kaiko.
+
+Separate liquidity functions compare the firm's live orders with sampled exchange order books to measure firm and market depth within a chosen distance of the midprice. This order-by-order matching is compute intensive, so the depth calculations run separately from the report functions.
