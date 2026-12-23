@@ -12,6 +12,7 @@ I wrote the analysis in kdb+/q over the firm's historical database (HDB), using 
 
 [Mermaid diagram source](charts/report-data-flow.mmd)
 
+## Example Institutional Client Report 
 
 **Example:** This is what the endresult shows for a typical institutional client's weekly report: 
 
